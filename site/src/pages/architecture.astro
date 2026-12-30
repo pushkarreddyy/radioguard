@@ -1,0 +1,40 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Header from '~/components/widgets/Header.astro';
+import Headline from '~/components/ui/Headline.astro';
+import { headerData } from '~/navigation';
+
+const metadata = {
+  title: 'Architecture & Hardening',
+  description:
+    'RadioGuard Kotlin/ART memory safety, anti-tamper protections, TunnelCrack /1 routing, and verification suite.',
+};
+---
+
+<Layout metadata={metadata}>
+  <Fragment slot="announcement"></Fragment>
+  <Fragment slot="header">
+    <Header {...headerData} isSticky showToggleTheme />
+  </Fragment>
+
+  <article class="px-4 py-12 sm:px-6 mx-auto max-w-4xl prose prose-slate dark:prose-invert">
+    <Headline
+      tagline="System Architecture"
+      title="RadioGuard Security Layers"
+      subtitle="Defense-in-depth spanning Jetpack Compose UI, foreground TelephonyCallback watchdogs, Room SQLite baselines, and VPN route enforcement."
+    />
+
+    <h2>1. Component Stack</h2>
+    <ul>
+      <li><strong>UI Layer (Jetpack Compose):</strong> Dashboard threat readout, device integrity warnings, and HMAC-SHA256 signed STIX 2.1 forensic export.</li>
+      <li><strong>Core Service Layer:</strong> <code>RadioGuardService</code> (5s RIL liveness watchdog), <code>Emergency 911/112 Fail-Safe</code> (<code>CallStateListener</code>), <code>SafeTunnelVpnService</code>, and optional non-root <code>ShizukuRadioBridge</code>.</li>
+      <li><strong>Analytical Engine:</strong> <code>AnomalyEngine.kt</code> combining 10 independent vectors with 2-sample hysteresis and <code>SmsFilterHelper</code> PDU Type-0 (<code>0x40</code>) detection.</li>
+      <li><strong>Storage &amp; Integrity:</strong> Room SQLite offline ground-truth packs with circular pruning (<code>1,000</code> records cap), <code>AppIntegrityValidator</code>, and <code>RuntimeAntiHijackGuard</code>.</li>
+    </ul>
+
+    <h2>2. Automated Verification</h2>
+    <p>Every commit executes both core mathematical invariant tests and Android unit tests in GitHub Actions:</p>
+    <pre><code>python test_suite.py
+./gradlew testDebugUnitTest --no-daemon</code></pre>
+  </article>
+</Layout>

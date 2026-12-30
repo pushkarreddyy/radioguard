@@ -1,0 +1,394 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Header from '~/components/widgets/Header.astro';
+import Headline from '~/components/ui/Headline.astro';
+import { headerData } from '~/navigation';
+
+const metadata = {
+  title: 'MFASE Anomaly Simulator',
+  description:
+    'Interactive browser implementation of AnomalyEngine.kt Bayesian probability scoring and 2-sample hysteresis.',
+};
+---
+
+<Layout metadata={metadata}>
+  <Fragment slot="announcement"></Fragment>
+  <Fragment slot="header">
+    <Header {...headerData} isSticky showToggleTheme />
+  </Fragment>
+
+  <section id="simulator" class="px-4 py-12 sm:px-6 mx-auto max-w-6xl">
+    <Headline
+      tagline="Client-Side Rule Simulation · AnomalyEngine.kt"
+      title="Multi-Factor Anomaly Scoring Engine (MFASE)"
+      subtitle="Mirrors P = 1 - Prod(1 - p_i), blacklisting override (0.99), and 2-sample <10s hysteresis from app/src/main/java/com/security/radioguard/engine/AnomalyEngine.kt."
+    />
+
+    <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="RF scenario presets">
+      <button
+        type="button"
+        class="preset-btn rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer"
+        data-preset="normal"
+      >
+        Normal Macro Cell
+      </button>
+      <button
+        type="button"
+        class="preset-btn rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer"
+        data-preset="imsi"
+      >
+        Portable 2G Catcher
+      </button>
+      <button
+        type="button"
+        class="preset-btn rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer"
+        data-preset="clone"
+      >
+        4G Shadow Clone
+      </button>
+      <button
+        type="button"
+        class="preset-btn rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer"
+        data-preset="blacklist"
+      >
+        Blacklisted CID
+      </button>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-12">
+      <!-- Parameters -->
+      <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-5">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Radio Observation Inputs</h2>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="ctrl-gen" class="block text-sm font-medium mb-1">Radio Generation</label>
+            <select
+              id="ctrl-gen"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono dark:border-slate-700 dark:bg-slate-800"
+            >
+              <option value="LTE_4G">LTE_4G</option>
+              <option value="GSM_2G">GSM_2G (Legacy 2G)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2.5 pt-6 text-sm cursor-pointer" for="ctrl-prev-4g">
+            <input id="ctrl-prev-4g" type="checkbox" checked class="h-4 w-4 rounded" />
+            <span>Previous attachment was 4G/5G</span>
+          </label>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label for="ctrl-rsrp" class="font-medium">Serving RSRP</label>
+              <span id="val-rsrp" class="font-mono text-blue-600 dark:text-blue-400">-88 dBm</span>
+            </div>
+            <input id="ctrl-rsrp" type="range" min="-125" max="-40" value="-88" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label for="ctrl-max-nbr" class="font-medium">Max Neighbor RSRP</label>
+              <span id="val-max-nbr" class="font-mono text-blue-600 dark:text-blue-400">-96 dBm</span>
+            </div>
+            <input id="ctrl-max-nbr" type="range" min="-125" max="-50" value="-96" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label for="ctrl-nbrs" class="font-medium">Visible LTE Neighbors</label>
+              <span id="val-nbrs" class="font-mono text-blue-600 dark:text-blue-400">4 cells</span>
+            </div>
+            <input id="ctrl-nbrs" type="range" min="0" max="12" value="4" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label for="ctrl-ta" class="font-medium">Timing Advance (TA)</label>
+              <span id="val-ta" class="font-mono text-blue-600 dark:text-blue-400">2 (0.2 km)</span>
+            </div>
+            <input id="ctrl-ta" type="range" min="0" max="63" value="2" class="w-full" />
+          </div>
+        </div>
+
+        <fieldset class="border-t border-slate-200 pt-4 dark:border-slate-800">
+          <legend class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+            Heuristic &amp; Geofence Flags
+          </legend>
+          <div class="grid gap-2.5 sm:grid-cols-2 text-sm">
+            <label class="flex items-center gap-2 cursor-pointer" for="chk-clone">
+              <input id="chk-clone" type="checkbox" class="h-4 w-4 rounded" />
+              <span>Shadow Clone (+25 dB surge &lt;4s) [0.80]</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer" for="chk-tac-hop">
+              <input id="chk-tac-hop" type="checkbox" class="h-4 w-4 rounded" />
+              <span>TAC Hop (&gt;=2 TACs/3m while &lt;350m) [0.85]</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer" for="chk-spatial">
+              <input id="chk-spatial" type="checkbox" class="h-4 w-4 rounded" />
+              <span>Spatial DB &gt;10 km mismatch [0.80]</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer" for="chk-wifi">
+              <input id="chk-wifi" type="checkbox" class="h-4 w-4 rounded" />
+              <span>Wi-Fi Geofence &gt;15 km drift [0.80]</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer" for="chk-sector">
+              <input id="chk-sector" type="checkbox" class="h-4 w-4 rounded" />
+              <span>Invalid eNodeB / Sector &gt;31 [0.45]</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer" for="chk-uncat">
+              <input id="chk-uncat" type="checkbox" class="h-4 w-4 rounded" />
+              <span>Uncataloged cell ID [0.20]</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer" for="chk-quarantine">
+              <input id="chk-quarantine" type="checkbox" class="h-4 w-4 rounded" />
+              <span>Quarantined blacklist CID [0.99]</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer" for="chk-consecutive">
+              <input id="chk-consecutive" type="checkbox" checked class="h-4 w-4 rounded" />
+              <span>2nd consecutive sample (&lt;10s hysteresis)</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Result -->
+      <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Anomaly Output</h2>
+          <span id="threat-badge" class="rounded-full px-3 py-1 text-xs font-mono font-bold bg-emerald-100 text-emerald-800">
+            SAFE
+          </span>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
+          <div class="text-xs uppercase tracking-wider text-slate-500">Risk Score</div>
+          <div id="score-readout" class="text-4xl font-bold font-mono text-emerald-600 mt-1">0.00</div>
+          <div class="mt-3 h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+            <div id="score-bar" class="h-full rounded-full bg-emerald-500 transition-all" style="width: 0%"></div>
+          </div>
+          <p id="vpn-state-text" class="mt-3 text-xs font-mono text-slate-600 dark:text-slate-300">
+            SafeTunnelVpnService: Standby
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Triggered Rules</h3>
+          <ul id="reasons-list" class="space-y-1.5 text-xs font-mono"></ul>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">STIX 2.1 Indicator Preview</h3>
+          <pre
+            id="stix-preview"
+            class="max-h-40 overflow-auto rounded-lg border border-slate-200 bg-white p-3 text-[11px] font-mono dark:border-slate-700 dark:bg-slate-950"
+          ></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    function initMfaseSimulator() {
+      const root = document.getElementById('simulator');
+      if (!root || root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function recompute() {
+        const gen = $('ctrl-gen').value;
+        const prev4g = $('ctrl-prev-4g').checked;
+        const rsrp = Number($('ctrl-rsrp').value);
+        const maxNbr = Number($('ctrl-max-nbr').value);
+        const nbrs = Number($('ctrl-nbrs').value);
+        const ta = Number($('ctrl-ta').value);
+        const clone = $('chk-clone').checked;
+        const tacHop = $('chk-tac-hop').checked;
+        const spatial = $('chk-spatial').checked;
+        const wifi = $('chk-wifi').checked;
+        const sector = $('chk-sector').checked;
+        const uncat = $('chk-uncat').checked;
+        const quarantined = $('chk-quarantine').checked;
+        const confirmedSample2 = $('chk-consecutive').checked;
+
+        const taKm = ((ta * 78.12) / 1000).toFixed(1);
+        $('val-rsrp').textContent = `${rsrp} dBm`;
+        $('val-max-nbr').textContent = `${maxNbr} dBm`;
+        $('val-nbrs').textContent = `${nbrs} cells`;
+        $('val-ta').textContent = `${ta} (${taKm} km)`;
+
+        if (quarantined) {
+          renderResult(0.99, 'CRITICAL_ROGUE', ['[0.99] Active Quarantine: Blacklisted CID bypasses hysteresis'], true);
+          return;
+        }
+
+        const p = [];
+        const reasons = [];
+
+        if (prev4g && gen === 'GSM_2G') {
+          p.push(0.70);
+          reasons.push('[+0.70] Forced 4G/5G -> 2G (GSM) downgrade');
+        }
+        if (gen === 'LTE_4G' && nbrs === 0) {
+          p.push(0.40);
+          reasons.push('[+0.40] Empty LTE SIB4/5 neighbor cell list');
+        }
+        if (nbrs > 0 && rsrp - maxNbr > 35) {
+          p.push(0.65);
+          reasons.push(`[+0.65] Extreme RF Dominance (+${rsrp - maxNbr} dB > 35 dB)`);
+        }
+        if (rsrp > -60) {
+          p.push(0.35);
+          reasons.push(`[+0.35] High localized signal power (${rsrp} dBm > -60 dBm)`);
+        }
+        if (clone) {
+          p.push(0.80);
+          reasons.push('[+0.80] Macro-Cell Shadow Clone (>25 dB surge <4s)');
+        }
+        if (gen === 'LTE_4G' && ((ta >= 10 && rsrp >= -55) || (ta >= 25 && rsrp >= -68))) {
+          p.push(0.75);
+          reasons.push(`[+0.75] Physics Path Loss mismatch (TA=${ta} / ${taKm}km @ ${rsrp} dBm)`);
+        }
+        if (gen === 'LTE_4G' && sector) {
+          p.push(0.45);
+          reasons.push('[+0.45] eNodeB=0 or Sector ID > 31 topology anomaly');
+        }
+        if (tacHop) {
+          p.push(0.85);
+          reasons.push('[+0.85] TAC Hopping Sentry: >=2 TACs in 3m while <350m');
+        }
+        if (spatial) {
+          p.push(0.80);
+          reasons.push('[+0.80] Spatial Discrepancy: Claimed tower >10 km away');
+        } else if (uncat) {
+          p.push(0.20);
+          reasons.push('[+0.20] Cell tower missing from offline verified DB');
+        }
+        if (wifi) {
+          p.push(0.80);
+          reasons.push('[+0.80] Wi-Fi Anchor Geofence Divergence (>15 km)');
+        }
+
+        let prod = 1.0;
+        for (const pi of p) prod *= 1.0 - pi;
+        const rawScore = Math.min(1.0, Math.max(0.0, 1.0 - prod));
+        const smoothed = rawScore >= 0.75 && !confirmedSample2 ? 0.55 : rawScore;
+        if (rawScore >= 0.75 && !confirmedSample2) {
+          reasons.unshift('[HYSTERESIS] Single >=0.75 sample held at 0.55 until 2nd sample (<10s)');
+        }
+
+        let level = 'SAFE';
+        if (smoothed >= 0.75) level = 'CRITICAL_ROGUE';
+        else if (smoothed >= 0.45) level = 'SUSPICIOUS';
+
+        renderResult(smoothed, level, reasons, level === 'CRITICAL_ROGUE');
+
+        function renderResult(score, threat, msgs, vpnActive) {
+          const pct = Math.round(score * 100);
+          const readout = $('score-readout');
+          const bar = $('score-bar');
+          const badge = $('threat-badge');
+
+          readout.textContent = score.toFixed(2);
+          bar.style.width = `${pct}%`;
+
+          if (threat === 'CRITICAL_ROGUE') {
+            readout.className = 'text-4xl font-bold font-mono text-red-600 mt-1';
+            bar.className = 'h-full rounded-full bg-red-600 transition-all';
+            badge.className = 'rounded-full px-3 py-1 text-xs font-mono font-bold bg-red-100 text-red-800';
+          } else if (threat === 'SUSPICIOUS') {
+            readout.className = 'text-4xl font-bold font-mono text-amber-600 mt-1';
+            bar.className = 'h-full rounded-full bg-amber-500 transition-all';
+            badge.className = 'rounded-full px-3 py-1 text-xs font-mono font-bold bg-amber-100 text-amber-800';
+          } else {
+            readout.className = 'text-4xl font-bold font-mono text-emerald-600 mt-1';
+            bar.className = 'h-full rounded-full bg-emerald-500 transition-all';
+            badge.className = 'rounded-full px-3 py-1 text-xs font-mono font-bold bg-emerald-100 text-emerald-800';
+          }
+          badge.textContent = threat;
+
+          $('vpn-state-text').textContent = vpnActive
+            ? 'SafeTunnelVpnService: ACTIVE KILLSWITCH (0.0.0.0/1 + 128.0.0.0/1 + DNS 9.9.9.9)'
+            : threat === 'SUSPICIOUS'
+              ? 'SafeTunnelVpnService: Elevated monitoring (awaiting 2nd consecutive sample)'
+              : 'SafeTunnelVpnService: Standby';
+
+          $('reasons-list').innerHTML = msgs.length
+            ? msgs.map((m) => `<li class="rounded bg-white px-2.5 py-1.5 border border-slate-200 dark:bg-slate-800 dark:border-slate-700">${esc(m)}</li>`).join('')
+            : '<li class="text-emerald-700 dark:text-emerald-400">[OK] Telemetry matches macro baseline</li>';
+
+          $('stix-preview').textContent = JSON.stringify(
+            {
+              type: 'indicator',
+              spec_version: '2.1',
+              threatLevel: threat,
+              riskScore: Number(score.toFixed(3)),
+              generation: gen,
+              rsrpDbm: rsrp,
+              timingAdvance: ta,
+              vpnQuarantine: vpnActive,
+            },
+            null,
+            2
+          );
+        }
+      }
+
+      const presets = {
+        normal: () => {
+          $('ctrl-gen').value = 'LTE_4G';
+          $('ctrl-prev-4g').checked = true;
+          $('ctrl-rsrp').value = -88;
+          $('ctrl-max-nbr').value = -96;
+          $('ctrl-nbrs').value = 4;
+          $('ctrl-ta').value = 2;
+          $('chk-clone').checked = false;
+          $('chk-tac-hop').checked = false;
+          $('chk-spatial').checked = false;
+          $('chk-wifi').checked = false;
+          $('chk-sector').checked = false;
+          $('chk-uncat').checked = false;
+          $('chk-quarantine').checked = false;
+          $('chk-consecutive').checked = true;
+        },
+        imsi: () => {
+          presets.normal();
+          $('ctrl-gen').value = 'GSM_2G';
+          $('ctrl-rsrp').value = -56;
+          $('ctrl-nbrs').value = 0;
+          $('chk-tac-hop').checked = true;
+        },
+        clone: () => {
+          presets.normal();
+          $('ctrl-rsrp').value = -52;
+          $('ctrl-max-nbr').value = -94;
+          $('ctrl-ta').value = 12;
+          $('chk-clone').checked = true;
+        },
+        blacklist: () => {
+          presets.normal();
+          $('chk-quarantine').checked = true;
+        },
+      };
+
+      root.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          presets[btn.dataset.preset]?.();
+          recompute();
+        });
+      });
+
+      root.querySelectorAll('input, select').forEach((el) => {
+        el.addEventListener('input', recompute);
+        el.addEventListener('change', recompute);
+      });
+
+      recompute();
+    }
+
+    initMfaseSimulator();
+    document.addEventListener('astro:page-load', initMfaseSimulator);
+  </script>
+</Layout>

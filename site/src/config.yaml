@@ -1,0 +1,58 @@
+site:
+  name: RadioGuard
+  site: 'https://pushkarreddyy.github.io'
+  base: '/radioguard'
+  trailingSlash: false
+
+metadata:
+  title:
+    default: RadioGuard
+    template: '%s — RadioGuard'
+  description: Open-source Zero-Trust Android cellular defense app detecting IMSI-catchers, 2G downgrades, Type-0 silent SMS pings, and TunnelCrack route leaks.
+  robots:
+    index: true
+    follow: true
+  openGraph:
+    site_name: RadioGuard
+    type: website
+  twitter:
+    cardType: summary_large_image
+
+i18n:
+  language: en
+  textDirection: ltr
+
+apps:
+  blog:
+    isEnabled: false
+    postsPerPage: 6
+    post:
+      isEnabled: false
+      permalink: '/%slug%'
+      robots:
+        index: false
+    list:
+      isEnabled: false
+      pathname: 'blog'
+      robots:
+        index: false
+    category:
+      isEnabled: false
+      pathname: 'category'
+      robots:
+        index: false
+    tag:
+      isEnabled: false
+      pathname: 'tag'
+      robots:
+        index: false
+    isRelatedPostsEnabled: false
+    relatedPostsCount: 4
+
+analytics:
+  vendors:
+    googleAnalytics:
+      id: null
+
+ui:
+  theme: 'light'

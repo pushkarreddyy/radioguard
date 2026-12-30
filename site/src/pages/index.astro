@@ -1,0 +1,185 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Header from '~/components/widgets/Header.astro';
+import Hero2 from '~/components/widgets/Hero2.astro';
+import SocialProof from '~/components/widgets/SocialProof.astro';
+import Features3 from '~/components/widgets/Features3.astro';
+import Content from '~/components/widgets/Content.astro';
+import Stats from '~/components/widgets/Stats.astro';
+import FAQs from '~/components/widgets/FAQs.astro';
+import CallToAction from '~/components/widgets/CallToAction.astro';
+import Button from '~/components/ui/Button.astro';
+import RadioGuardPhoneMockup from '~/components/RadioGuardPhoneMockup.astro';
+import { headerData } from '~/navigation';
+import { getPermalink } from '~/utils/permalinks';
+
+const releaseUrl = 'https://github.com/pushkarreddyy/radioguard/releases/tag/v1.0.0';
+const repoUrl = 'https://github.com/pushkarreddyy/radioguard';
+
+const metadata = {
+  title: 'RadioGuard — Zero-Trust Cellular Defense for Android',
+  ignoreTitleTemplate: true,
+  description:
+    'Open-source Android anti-IMSI-catcher, SMS blaster detector, and TunnelCrack-hardened cellular quarantine sub-service.',
+};
+---
+
+<Layout metadata={metadata}>
+  <Fragment slot="announcement"></Fragment>
+  <Fragment slot="header">
+    <Header {...headerData} isSticky showToggleTheme />
+  </Fragment>
+
+  <!-- Hero2 (AstroWind Mobile App Showcase) -->
+  <Hero2 badge="Open-Source Android Security · Apache-2.0" tagline="Zero-Trust Radio Quarantine">
+    <Fragment slot="title">
+      Detect Fake Cell Towers. <span class="text-accent dark:text-blue-400">Lock Down Untrusted Radio Links.</span>
+    </Fragment>
+
+    <Fragment slot="subtitle">
+      RadioGuard continuously audits Android <code>TelephonyCallback</code> telemetry for involuntary 2G downgrades,
+      impossible Timing Advance physics, Type-0 silent SMS pings (<code>0x40</code>), and Shadow Clones—activating a
+      TunnelCrack-hardened VPN killswitch before cleartext traffic leaves the baseband.
+    </Fragment>
+
+    <div slot="actions" class="flex flex-wrap gap-3">
+      <Button variant="primary" href={releaseUrl} target="_blank" icon="tabler:download">
+        Download v1.0.0 Debug APK
+      </Button>
+      <Button variant="secondary" href={getPermalink('/simulator')} icon="tabler:cpu">
+        Test MFASE Simulator
+      </Button>
+    </div>
+
+    <Fragment slot="image">
+      <RadioGuardPhoneMockup />
+    </Fragment>
+  </Hero2>
+
+  <!-- Verified Specification Strip -->
+  <SocialProof
+    id="specs"
+    items={[
+      { value: '10', label: 'MFASE Detection Signals', icon: 'tabler:radar-2' },
+      { value: '14/14', label: 'Core Bounds Tests Passing', icon: 'tabler:check' },
+      { value: 'Dual /1', label: '0.0.0.0/1 + 128.0.0.0/1 Lock', icon: 'tabler:shield-lock' },
+      { value: 'E911/112', label: 'Automatic Call Fail-Safe', icon: 'tabler:phone-call' },
+    ]}
+  />
+
+  <!-- Features3: Pipeline Overview -->
+  <Features3
+    id="features"
+    tagline="Multi-Layer Cellular Defense"
+    title="How RadioGuard Stops Baseband & Rogue Tower Attacks"
+    subtitle="Replaces implicit trust in cellular infrastructure with continuous physics, topology, and route enforcement."
+    columns={2}
+    image={`<img src="/radioguard/diagrams/detection-vectors.svg" alt="RadioGuard detection pipeline from TelephonyCallback through MFASE scoring to SafeTunnelVpnService" class="w-full h-80 object-contain rounded-xl border border-slate-200 bg-white p-3" />`}
+    items={[
+      {
+        title: '1. Forced 2G & Neighbor Suppression Detection',
+        description:
+          'Catches sudden 4G/5G drops to GSM A5/0/A5/1 alongside empty LTE SIB4/5 neighbor lists and >35 dB artificial signal dominance.',
+        icon: 'tabler:antenna-bars-off',
+      },
+      {
+        title: '2. Physics Timing Advance vs. RSRP Check',
+        description:
+          'Flags portable cell-site simulators claiming far Timing Advance windows (TA >= 10 or 25) while broadcasting ultra-loud near-field RSRP.',
+        icon: 'tabler:ruler-measure',
+      },
+      {
+        title: '3. TAC Hopping & Shadow Clone Sentry',
+        description:
+          'Catches >=2 Tracking Area Code swaps in 3 minutes while stationary (<350 m) and >25 dB Delta-RSRP clones in <4 seconds.',
+        icon: 'tabler:map-pin-exclamation',
+      },
+      {
+        title: '4. Type-0 Silent SMS & Active Blacklist',
+        description:
+          'Inspects incoming PDUs for TP-PID 0x40 stealth pings and locks confirmed rogue signatures into Room SQLite quarantined_cells.',
+        icon: 'tabler:message-report',
+      },
+    ]}
+  />
+
+  <!-- Content Block 1: TunnelCrack Defense -->
+  <Content
+    isReversed
+    tagline="SafeTunnelVpnService"
+    title="Hardened Against TunnelCrack Localnet Bypasses"
+    items={[
+      {
+        title: 'Dual /1 Split Routes',
+        description:
+          'Intercepts 0.0.0.0/1, 128.0.0.0/1, and ::/1 so rogue DHCP subnet routes cannot sidestep tunnel encryption (CVE-2023-36672).',
+        icon: 'tabler:route',
+      },
+      {
+        title: 'Hardcoded DoH IP Literals + SPKI Pinning',
+        description:
+          'Connects directly to 9.9.9.9 and 1.1.1.1 without pre-tunnel DNS lookups vulnerable to 4G LTE user-plane aLTEr bit-flipping.',
+        icon: 'tabler:lock-bolt',
+      },
+      {
+        title: 'E911 / 112 Call-State Auto-Lift',
+        description:
+          'Listens to TelephonyCallback.CallStateListener to suspend restrictions immediately on OFFHOOK/RINGING and restore them on IDLE.',
+        icon: 'tabler:phone-check',
+      },
+    ]}
+    image={`<img src="/radioguard/diagrams/tunnelcrack-routes.svg" alt="Comparison between CVE-2023-36672 localnet bypass and RadioGuard dual /1 split routes" class="w-full rounded-xl border border-blue-200 bg-white shadow-sm" />`}
+  >
+    <Fragment slot="content">
+      <p class="text-muted dark:text-slate-400">
+        When MFASE crosses the critical threshold (0.75 across two consecutive samples inside 10s), Android's native{' '}
+        <code>VpnService.setBlocking(true)</code> engages an OS-level quarantine interface—without blocking emergency calls.
+      </p>
+    </Fragment>
+  </Content>
+
+  <!-- Stats -->
+  <Stats
+    tagline="Verified Engineering Metrics"
+    title="Built on Android ART Memory Safety & Deterministic Bounds"
+    stats={[
+      { title: 'MFASE Signals', amount: '10', icon: 'tabler:cpu' },
+      { title: 'Circular Log Cap', amount: '1,000', icon: 'tabler:database' },
+      { title: 'Watchdog Poll', amount: '3s–30s', icon: 'tabler:clock' },
+      { title: 'Core Test Suite', amount: '14/14', icon: 'tabler:shield-check' },
+    ]}
+  />
+
+  <!-- FAQs -->
+  <FAQs
+    tagline="Technical Q&A"
+    title="Frequently Asked Questions"
+    items={[
+      {
+        title: 'Does RadioGuard require root access?',
+        description:
+          'Core detection, Timing Advance checks, Room SQLite tower cross-validation, STIX 2.1 forensic export, and SafeTunnelVpnService quarantine run without root. Optional non-root band resets integrate with Shizuku.',
+      },
+      {
+        title: 'How does Hysteresis stop false alarms on highway cell handoffs?',
+        description:
+          'A single burst crossing 0.75 is intentionally held at 0.55 (SUSPICIOUS) until a second consecutive anomalous sample arrives within 10 seconds, preventing momentary Carrier Aggregation flits from quarantining legitimate towers.',
+      },
+      {
+        title: 'What does python test_suite.py verify?',
+        description:
+          'It runs 14 mathematical bounds, Bayesian aggregation, hysteresis, circular buffer pruning, and architecture invariant checks alongside Android Gradle unit tests in CI.',
+      },
+    ]}
+  />
+
+  <!-- CTA -->
+  <CallToAction
+    title="Explore the Code or Run the MFASE Simulator"
+    subtitle="Inspect AnomalyEngine.kt weights interactively in the browser or install the signed debug APK from GitHub Releases."
+    actions={[
+      { variant: 'primary', text: 'Open Interactive MFASE Simulator', href: getPermalink('/simulator') },
+      { variant: 'secondary', text: 'View Repository on GitHub', href: repoUrl, target: '_blank' },
+    ]}
+  />
+</Layout>

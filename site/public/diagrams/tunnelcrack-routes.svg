@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420" role="img" aria-label="TunnelCrack dual /1 route splitting architecture diagram">
+  <rect width="600" height="420" rx="16" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2" />
+  <text x="300" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">TunnelCrack Bypass vs. RadioGuard Dual /1 Routes</text>
+  <rect x="40" y="72" width="520" height="135" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="2" />
+  <text x="60" y="102" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#991b1b">Attack: Malicious Local Subnet DHCP / Baseband Redirect</text>
+  <text x="60" y="130" font-family="monospace" font-size="12" fill="#475569">Rogue DHCP assigns 192.168.50.0/24 -&gt; Standard 0.0.0.0/0 VPN bypasses local net</text>
+  <text x="60" y="158" font-family="system-ui,sans-serif" font-size="12" fill="#7f1d1d">Cleartext packets &amp; DNS leak outside encrypted tunnel (CVE-2023-36672)</text>
+  <rect x="40" y="232" width="520" height="150" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="2" />
+  <text x="60" y="262" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#14532d">RadioGuard Defense: SafeTunnelVpnService</text>
+  <text x="60" y="290" font-family="monospace" font-size="12" fill="#1e293b">addRoute("0.0.0.0", 1) + addRoute("128.0.0.0", 1) + "::/1"</text>
+  <text x="60" y="318" font-family="monospace" font-size="12" fill="#1e293b">setBlocking(true) · Hardcoded DoH IP literals (9.9.9.9 / 1.1.1.1)</text>
+  <text x="60" y="346" font-family="system-ui,sans-serif" font-size="12" fill="#166534">Zero split-tunnel bypass; suspended automatically on E911 / 112 active calls</text>
+</svg>
