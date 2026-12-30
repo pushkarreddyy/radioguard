@@ -11,3 +11,6 @@
 local.properties
 *.pyc
 __pycache__/
+node_modules/
+site/node_modules/
+site/dist/

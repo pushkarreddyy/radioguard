@@ -4,6 +4,8 @@
 [![Download APK](https://img.shields.io/badge/Download-Release%20APK-00E5FF?logo=android)](https://github.com/pushkarreddyy/radioguard/releases)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
+[**Live Security Architecture & RF Anomaly Simulator**](https://pushkarreddyy.github.io/radioguard/) · [v1.0.0 Release APK](https://github.com/pushkarreddyy/radioguard/releases/tag/v1.0.0)
+
 **RadioGuard** is an open-source, production-ready Android security application and background sub-service. It actively detects rogue cell towers (IMSI-catchers / Cell-Site Simulators / SMS Blasters), identifies hostile 2G/4G cellular manipulation, and deploys cryptographic safe-routing quarantine to protect mobile devices on untrusted cellular links.
 
 ---
